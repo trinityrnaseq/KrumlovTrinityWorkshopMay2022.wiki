@@ -18,7 +18,7 @@ After launching and connecting to your running instance of the AMI, change your 
 
         %  cd workshop_materials
 
-        %  mv KrumlovTrinityWorkshopJan2019 KrumlovTrinityWorkshop
+        %  mv KrumlovTrinityWorkshopMay2022 KrumlovTrinityWorkshop
 
         %  cd KrumlovTrinityWorkshop
 
@@ -109,9 +109,16 @@ Running Trinity on this data set may take 10 to 15 minutes.  You'll see it progr
 
 Running a typical Trinity job requires ~1 hour and ~1G RAM per ~1 million PE reads. You'd normally run it on a high-memory machine and let it churn for hours or days.
 
-The assembled transcripts will be found at 'trinity_out_dir/Trinity.fasta'.
+The assembled transcripts will be found as 'trinity_out_dir.Trinity.fasta', and a related file contains gene-to-transcript mappings, with the 'gene' simply being the identifier that groups together alternatively spliced isoforms.
 
-Just to look at the top few lines of the assembled transcript fasta file, you can run:
+Let's simplify these file names before proceeding, like so:
+
+    % mv trinity_out_dir.Trinity.fasta Trinity.fasta
+    
+    % mv trinity_out_dir.Trinity.fasta.gene_trans_map Trinity.fasta.gene_trans_map
+    
+
+Next, to look at the top few lines of the assembled transcript fasta file, you can run:
 
      %   head trinity_out_dir/Trinity.fasta
 
