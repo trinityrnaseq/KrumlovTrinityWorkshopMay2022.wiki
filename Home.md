@@ -152,7 +152,7 @@ There are several ways to quantitatively as well as qualitatively assess the ove
 
 You can count the number of assembled transcripts by using 'grep' to retrieve only the FASTA header lines and piping that output into 'wc' (word count utility) with the '-l' parameter to just count the number of lines.
 
-    % grep '>' trinity_out_dir/Trinity.fasta | wc -l
+    % grep '>' Trinity.fasta | wc -l
 
 >How many were assembled?
 
@@ -163,7 +163,7 @@ It's useful to know how many transcript contigs were assembled, but it's not ver
 
 Capture some basic statistics about the Trinity assembly:
 
-     % $TRINITY_HOME/util/TrinityStats.pl trinity_out_dir/Trinity.fasta
+     % $TRINITY_HOME/util/TrinityStats.pl Trinity.fasta
 
 which should generate data like so.  Note your numbers may vary slightly, as the assembly results are not deterministic.
 
@@ -226,12 +226,12 @@ A high quality transcriptome assembly is expected to have strong representation 
 
 First build a bowtie2 index for the Trinity assembly, required before running the alignment:
 
-    %  bowtie2-build trinity_out_dir/Trinity.fasta trinity_out_dir/Trinity.fasta
+    %  bowtie2-build Trinity.fasta Trinity.fasta
 
 
 Now, align the reads to the assembly:
 
-    %   bowtie2 --local --no-unal -x trinity_out_dir/Trinity.fasta \
+    %   bowtie2 --local --no-unal -x Trinity.fasta \
           -q -1 data/wt_SRR1582651_1.fastq -2 data/wt_SRR1582651_2.fastq \
           | samtools view -b | samtools sort -o bowtie2.bam
 
@@ -270,7 +270,7 @@ Let's examine the above bowtie2 alignments to our Trinity transcripts using IGV.
 
 Then, you can launch IGV on these data like so:
 
-    % igv.sh -g trinity_out_dir/Trinity.fasta bowtie2.bam
+    % igv.sh -g Trinity.fasta bowtie2.bam
 
 >Note, you could also launch IGV via clicking the icon on the desktop and then manually loading in the various input files via the menu, but that does take some time.  Launching it from the command line is rather straightforward and fast.
 
@@ -290,7 +290,7 @@ Take some time to familiarize yourself with IGV. Look at a few transcripts and c
 Another very useful metric in evaluating your assembly is to assess the number of fully reconstructed coding transcripts.  This can be done by performing a BLASTX search of your assembled transcript sequences to a high quality database of protein sequences, such as provided by [SWISSPROT](http://www.uniprot.org/).  Searching a large protein database using BLASTX can take a while - longer than we want during this workshop, so instead, we'll search the mini-version of SWISSPROT that comes installed in our data/ directory:
 
 
-    % blastx -query trinity_out_dir/Trinity.fasta \
+    % blastx -query Trinity.fasta \
              -db data/mini_sprot.pep -out blastx.outfmt6 \
              -evalue 1e-20 -num_threads 2 -max_target_seqs 1 -outfmt 6
 
@@ -320,7 +320,7 @@ Examine the formatting of the tab-delimited blast output file:
 By running another script in the Trinity suite, we can compute the length representation of best matching SWISSPROT matches like so:
 
     % $TRINITY_HOME/util/analyze_blastPlus_topHit_coverage.pl \
-           blastx.outfmt6 trinity_out_dir/Trinity.fasta \
+           blastx.outfmt6 Trinity.fasta \
            data/mini_sprot.pep | column -t
 
 .
@@ -350,7 +350,7 @@ We'll explore some additional metrics that are useful in assessing the assembly 
 To estimate transcript expression values, we'll use the [salmon](https://combine-lab.github.io/salmon/) software.  We'll run salmon on each of the sample replicates as listed in our samples.txt file:
 
     %  $TRINITY_HOME/util/align_and_estimate_abundance.pl --seqType fq  \
-        --samples_file data/samples.txt  --transcripts trinity_out_dir/Trinity.fasta \
+        --samples_file data/samples.txt  --transcripts Trinity.fasta \
         --est_method salmon  --trinity_mode   --prep_reference  
 
 
@@ -427,7 +427,7 @@ Using this new file 'quant_files.list', we'll use a Trinity script to generate t
     % $TRINITY_HOME/util/abundance_estimates_to_matrix.pl --est_method salmon \
     --out_prefix Trinity --name_sample_by_basedir \
     --quant_files quant_files.list \
-    --gene_trans_map trinity_out_dir/Trinity.fasta.gene_trans_map
+    --gene_trans_map Trinity.fasta.gene_trans_map
 
 
 You should find a matrix file called 'Trinity.isoform.counts.matrix', which contains the counts of RNA-Seq fragments mapped to each transcript.
@@ -486,7 +486,7 @@ We use the TMM-normalized expression matrix when plotting expression values in h
 Although we outline above several of the reasons for why the contig N50 statistic is not a useful metric of assembly quality, below we describe the use of an alternative statistic - the ExN50 value, which we assert is more useful in assessing the quality of the transcriptome assembly. The ExN50 indicates the N50 contig statistic (as earlier) but restricted to the top most highly expressed transcripts.  Compute it like so:
 
     % $TRINITY_HOME/util/misc/contig_ExN50_statistic.pl Trinity.isoform.TMM.EXPR.matrix \
-            trinity_out_dir/Trinity.fasta > ExN50.stats
+            Trinity.fasta > ExN50.stats
 
 
 View the contents of the above output file:
@@ -789,11 +789,11 @@ Below, we're going to run a number of different tools to capture information abo
 
 Running TransDecoder is a two-step process.  First run the TransDecoder step that identifies all long ORFs.
 
-    % $TRANSDECODER_HOME/TransDecoder.LongOrfs -t ../trinity_out_dir/Trinity.fasta
+    % $TRANSDECODER_HOME/TransDecoder.LongOrfs -t ../Trinity.fasta
 
 Now, run the step that predicts which ORFs are likely to be coding.
 
-    % $TRANSDECODER_HOME/TransDecoder.Predict -t ../trinity_out_dir/Trinity.fasta 
+    % $TRANSDECODER_HOME/TransDecoder.Predict -t ../Trinity.fasta 
 
 You'll now find a number of output files containing 'transdecoder' in their name:
 
@@ -842,7 +842,7 @@ This .pep file will be used for various sequence homology and other bioinformati
 Earlier, we ran blastx against our mini SWISSPROT datbase to identify likely full-length transcripts.  Let's run blastx again to capture likely homolog information, and we'll lower our E-value threshold to 1e-5 to be less stringent than earlier.
 
     % blastx -db ../data/mini_sprot.pep \
-             -query ../trinity_out_dir/Trinity.fasta -num_threads 2 \
+             -query ../Trinity.fasta -num_threads 2 \
              -max_target_seqs 1 -outfmt 6 -evalue 1e-5 \
               > swissprot.blastx.outfmt6
 
@@ -910,8 +910,8 @@ Copy the provided Trinotate.sqlite boilerplate database into your Trinotate work
 Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
     
     %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init \
-         --gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map \
-         --transcript_fasta ../trinity_out_dir/Trinity.fasta \
+         --gene_trans_map ../Trinity.fasta.gene_trans_map \
+         --transcript_fasta ../Trinity.fasta \
          --transdecoder_pep Trinity.fasta.transdecoder.pep
 
 Load in the various outputs generated earlier:
