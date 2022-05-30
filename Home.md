@@ -120,7 +120,7 @@ Let's simplify these file names before proceeding, like so:
 
 Next, to look at the top few lines of the assembled transcript fasta file, you can run:
 
-     %   head trinity_out_dir/Trinity.fasta
+     %   head Trinity.fasta
 
 and you can see the Fasta-formatted Trinity output:
 
