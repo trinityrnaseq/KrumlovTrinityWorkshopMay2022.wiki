@@ -903,7 +903,7 @@ As a sanity check, be sure you're currently located in your 'Trinotate/' working
 
 Copy the provided Trinotate.sqlite boilerplate database into your Trinotate working directory like so:
 
-     %  cp ../trinotate_databases/Trinotate.sqlite Trinotate.sqlite
+     %  cp ../data/trinotate_data/Trinotate.boilerplate.sqlite Trinotate.sqlite   
 
 >the above file copy takes a moment, as the file is relatively large.
 
